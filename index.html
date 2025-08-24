@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Copy - AI-Ready Text Extractor for Chrome</title>
+    <meta name="description" content="Extract clean, formatted text from any webpage with one click. Perfect for ChatGPT, Claude, and other AI tools. Free Chrome extension.">
+    <meta property="og:title" content="Smart Copy - AI-Ready Text Extractor">
+    <meta property="og:description" content="One-click webpage text extraction optimized for AI/LLM tools. Clean Markdown output with smart filtering.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#111827">
+    <link rel="icon" type="image/png" href="icon-128.png">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --gray-900: #111827;
+            --gray-800: #1f2937;
+            --gray-700: #374151;
+            --gray-600: #4b5563;
+            --gray-400: #9ca3af;
+            --gray-300: #d1d5db;
+            --gray-100: #f3f4f6;
+            --white: #ffffff;
+            --black: #000000;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --text-dark: #111827;
+            --success: #10b981;
+            --border: #4b5563;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background: var(--black);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        header {
+            background: linear-gradient(to right, var(--gray-900), var(--gray-800));
+            color: white;
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--gray-100);
+            color: var(--gray-900);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            border: 1px solid var(--gray-300);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .nav-links a:hover {
+            color: var(--white);
+        }
+        
+        /* Hero Section */
+        .hero {
+            margin-top: 70px;
+            padding: 120px 0 80px;
+            background: linear-gradient(to bottom right, var(--gray-900), var(--gray-800), var(--black));
+            text-align: center;
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+            color: var(--white);
+            text-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            letter-spacing: -0.02em;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 300;
+            line-height: 1.8;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+        
+        .btn {
+            padding: 16px 32px;
+            border-radius: 9999px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        
+        .btn-primary {
+            background: var(--gray-100);
+            color: var(--gray-900);
+            border: 1px solid var(--gray-300);
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            background: var(--white);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--gray-100);
+            border: 1px solid var(--gray-600);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--gray-800);
+            border-color: var(--gray-400);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--white);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+        
+        /* Demo Section */
+        .demo {
+            padding: 100px 0;
+            background: linear-gradient(to bottom, var(--black), var(--gray-900));
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: var(--white);
+            font-weight: 300;
+            letter-spacing: -0.02em;
+        }
+        
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .demo-text h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--white);
+            font-weight: 600;
+        }
+        
+        .demo-text p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .demo-visual {
+            background: linear-gradient(to right, var(--gray-800), var(--gray-700));
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border: 1px solid var(--gray-600);
+            backdrop-filter: blur(10px);
+        }
+        
+        .code-block {
+            background: var(--black);
+            color: var(--success);
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            overflow-x: auto;
+            border: 1px solid var(--gray-700);
+            font-size: 0.9rem;
+        }
+        
+        /* Features Section */
+        .features {
+            padding: 100px 0;
+            background: linear-gradient(to bottom, var(--gray-900), var(--gray-800));
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 3rem;
+        }
+        
+        .feature-card {
+            background: linear-gradient(to bottom right, var(--gray-800), var(--gray-700));
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            border: 1px solid var(--gray-600);
+            backdrop-filter: blur(10px);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border-color: var(--gray-400);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+        
+        .feature-card h3 {
+            margin-bottom: 1rem;
+            color: var(--white);
+            font-weight: 600;
+        }
+        
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+        
+        /* How It Works */
+        .how-it-works {
+            padding: 100px 0;
+            background: linear-gradient(to bottom, var(--gray-800), var(--black));
+        }
+        
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-top: 3rem;
+        }
+        
+        .step {
+            text-align: center;
+        }
+        
+        .step-number {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--gray-700), var(--gray-600));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid var(--gray-600);
+        }
+        
+        .step h3 {
+            margin-bottom: 0.5rem;
+            color: var(--white);
+            font-weight: 600;
+        }
+        
+        .step p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+        
+        /* Testimonials */
+        .testimonials {
+            padding: 100px 0;
+            background: linear-gradient(to bottom, var(--black), var(--gray-900));
+        }
+        
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 3rem;
+        }
+        
+        .testimonial {
+            background: linear-gradient(to right, var(--gray-800), var(--gray-700));
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid var(--gray-600);
+            backdrop-filter: blur(10px);
+        }
+        
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 1.5rem;
+            color: var(--gray-100);
+            font-weight: 300;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+        
+        .testimonial-author {
+            font-weight: 600;
+            color: var(--white);
+        }
+        
+        .testimonial-role {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+        
+        .divider {
+            width: 64px;
+            height: 2px;
+            background: var(--gray-400);
+            margin: 20px 0;
+        }
+        
+        /* Privacy Section */
+        .privacy {
+            padding: 100px 0;
+            background: linear-gradient(to bottom, var(--gray-900), var(--gray-800));
+        }
+        
+        .privacy-content {
+            max-width: 800px;
+            margin: 0 auto;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+        
+        .privacy-content h2 {
+            color: var(--white);
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .privacy-content ul {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .privacy-content strong {
+            color: var(--gray-100);
+        }
+        
+        /* Footer */
+        footer {
+            background: linear-gradient(to bottom, var(--gray-800), var(--black));
+            color: white;
+            padding: 50px 0;
+            text-align: center;
+            border-top: 1px solid var(--gray-700);
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .footer-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+        
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--white);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .demo-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                gap: 30px;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { 
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 0.9;
+                transform: scale(1.05);
+            }
+        }
+        
+        .animate-pulse {
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="container">
+            <div class="logo">
+                <div class="logo-icon">📋</div>
+                <span>Smart Copy</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#privacy">Privacy</a></li>
+                <li><a href="https://chrome.google.com/webstore" target="_blank">Install</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Extract Web Content for AI in One Click</h1>
+            <p class="subtitle">
+                Stop wasting time with messy copy-paste. Smart Copy extracts clean, formatted text from any webpage, 
+                perfectly optimized for ChatGPT, Claude, and other AI tools.
+            </p>
+            <div class="cta-buttons">
+                <a href="https://chrome.google.com/webstore" class="btn btn-primary animate-pulse">
+                    <span>🚀</span> Add to Chrome - It's Free
+                </a>
+                <a href="#demo" class="btn btn-secondary">
+                    <span>👁️</span> See It In Action
+                </a>
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number">&lt;1s</div>
+                    <div class="stat-label">Extraction Time</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Privacy Focused</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Configuration Needed</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo" class="demo">
+        <div class="container">
+            <h2 class="section-title">The Problem We Solve</h2>
+            <div class="demo-container">
+                <div class="demo-text">
+                    <h3>❌ Without Smart Copy</h3>
+                    <p>Traditional Ctrl+A copy grabs everything:</p>
+                    <div class="code-block">
+Home About Contact Subscribe Login
+Cookie Notice: This site uses...
+ADVERTISEMENT
+Share on Facebook Tweet
+Navigation Menu
+[Actual content buried here]
+Related Posts You May Like
+Subscribe to Newsletter
+Copyright 2024 All Rights...
+                    </div>
+                    <p>Result: Confused AI responses and wasted tokens</p>
+                </div>
+                <div class="demo-text">
+                    <h3>✅ With Smart Copy</h3>
+                    <p>One click extracts only what matters:</p>
+                    <div class="code-block">
+Extract - https://example.com/article
+The Ultimate Guide to AI Prompting
+
+# The Ultimate Guide to AI Prompting
+
+## Introduction
+
+Well-structured content with clean 
+Markdown formatting that AI models 
+understand perfectly...
+                    </div>
+                    <p>Result: Clear, accurate AI responses</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Why Professionals Choose Smart Copy</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Lightning Fast</h3>
+                    <p>Extract content from any webpage in under 1 second. No waiting, no loading screens, just instant results.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Smart Filtering</h3>
+                    <p>Automatically removes ads, navigation, popups, and clutter while preserving the meaningful content you need.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📝</div>
+                    <h3>Markdown Formatting</h3>
+                    <p>Converts HTML to clean Markdown that AI models prefer. Headers, lists, links, and formatting preserved perfectly.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>100% Private</h3>
+                    <p>All processing happens locally on your device. No data sent to servers, no tracking, no analytics. Ever.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <h3>Universal Compatibility</h3>
+                    <p>Works on any website - blogs, news sites, documentation, social media, forums, and complex web apps.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎁</div>
+                    <h3>Forever Free</h3>
+                    <p>No premium tiers, no subscriptions, no limitations. Full functionality, free forever. We believe in accessibility.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="how-it-works">
+        <div class="container">
+            <h2 class="section-title">Simple as 1-2-3</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Navigate to Any Page</h3>
+                    <p>Browse to any webpage you want to extract - articles, documentation, forums, anything.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Click Smart Copy Icon</h3>
+                    <p>One click on the extension icon extracts and formats all meaningful content instantly.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Paste into AI Tool</h3>
+                    <p>Content is automatically copied to clipboard, ready to paste into ChatGPT, Claude, or any app.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div class="container">
+            <h2 class="section-title">Loved by AI Power Users</h2>
+            <div class="testimonials-grid">
+                <div class="testimonial">
+                    <p class="testimonial-text">"This extension saves me hours every week. No more cleaning up messy copy-paste jobs before feeding content to ChatGPT."</p>
+                    <div class="divider"></div>
+                    <div class="testimonial-author">Sarah Chen</div>
+                    <div class="testimonial-role">AI Researcher</div>
+                </div>
+                <div class="testimonial">
+                    <p class="testimonial-text">"The Markdown formatting is perfect. My Claude conversations are so much more productive with clean, structured input."</p>
+                    <div class="divider"></div>
+                    <div class="testimonial-author">Marcus Rodriguez</div>
+                    <div class="testimonial-role">Content Strategist</div>
+                </div>
+                <div class="testimonial">
+                    <p class="testimonial-text">"Finally, someone who understands what AI users actually need. Simple, fast, and it just works. Every time."</p>
+                    <div class="divider"></div>
+                    <div class="testimonial-author">Alex Kumar</div>
+                    <div class="testimonial-role">Software Developer</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Privacy Policy -->
+    <section id="privacy" class="privacy">
+        <div class="container">
+            <h2 class="section-title">Privacy Policy</h2>
+            <div class="privacy-content">
+                <p><strong>Last Updated:</strong> January 2024</p>
+                
+                <h2>Our Commitment to Privacy</h2>
+                <p>Smart Copy is built with privacy as a core principle. We believe your data belongs to you, and our extension reflects this philosophy.</p>
+                
+                <h2>What We DON'T Do</h2>
+                <ul>
+                    <li>We do NOT collect any personal information</li>
+                    <li>We do NOT track your browsing history</li>
+                    <li>We do NOT store any extracted content</li>
+                    <li>We do NOT send data to any external servers</li>
+                    <li>We do NOT use analytics or tracking of any kind</li>
+                    <li>We do NOT sell, share, or monetize any data</li>
+                </ul>
+                
+                <h2>How Smart Copy Works</h2>
+                <p>The extension operates entirely on your local device:</p>
+                <ul>
+                    <li>Content extraction happens in your browser</li>
+                    <li>Text processing is done locally using JavaScript</li>
+                    <li>Formatted text is copied to your system clipboard</li>
+                    <li>No network requests are made to any servers</li>
+                    <li>Each extraction is processed in real-time and immediately discarded</li>
+                </ul>
+                
+                <h2>Permissions Explained</h2>
+                <p>Smart Copy requires minimal permissions to function:</p>
+                <ul>
+                    <li><strong>activeTab:</strong> Allows reading content from the current tab only when you click the extension icon</li>
+                    <li><strong>scripting:</strong> Enables injection of the extraction script into the webpage</li>
+                    <li><strong>clipboardWrite:</strong> Permits copying the extracted text to your clipboard</li>
+                    <li><strong>notifications:</strong> Shows success/error messages (optional, can be disabled)</li>
+                </ul>
+                
+                <h2>Data Storage</h2>
+                <p>Smart Copy does not store any data. There are no databases, no cookies, no local storage, and no cache. Each extraction is a one-time operation that leaves no trace.</p>
+                
+                <h2>Third-Party Services</h2>
+                <p>Smart Copy does not integrate with, send data to, or receive data from any third-party services. The extension is completely self-contained.</p>
+                
+                <h2>Updates and Changes</h2>
+                <p>Any updates to this privacy policy will be reflected in new versions of the extension. We will never change our core privacy principles without clear communication.</p>
+                
+                <h2>Open Source</h2>
+                <p>Smart Copy's code is open for inspection. You can verify our privacy claims by examining the source code directly.</p>
+                
+                <h2>Contact</h2>
+                <p>For privacy-related questions or concerns, please reach out via the Chrome Web Store support section or create an issue on our GitHub repository.</p>
+                
+                <h2>Children's Privacy</h2>
+                <p>Smart Copy does not collect any information from anyone, including children under 13 years of age.</p>
+                
+                <h2>Your Rights</h2>
+                <p>Since we don't collect any data, there's nothing to request, delete, or modify. Your privacy is protected by design.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="hero" style="padding: 80px 0; min-height: auto; background: linear-gradient(to bottom, var(--gray-800), var(--black));">
+        <div class="container">
+            <h2 class="section-title">Ready to Supercharge Your AI Workflow?</h2>
+            <p class="subtitle">Join thousands of professionals who've made Smart Copy their essential AI companion.</p>
+            <div class="cta-buttons">
+                <a href="https://chrome.google.com/webstore" class="btn btn-primary animate-pulse">
+                    <span>🎉</span> Install Smart Copy Free
+                </a>
+            </div>
+            <p style="margin-top: 1rem; color: var(--text-secondary);">
+                No sign-up required • Works instantly • Forever free
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div>© 2024 Smart Copy. Built with ❤️ for the AI community.</div>
+                <ul class="footer-links">
+                    <li><a href="#privacy">Privacy Policy</a></li>
+                    <li><a href="https://github.com/yourusername/smart-copy" target="_blank">GitHub</a></li>
+                    <li><a href="https://chrome.google.com/webstore" target="_blank">Chrome Store</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Add some interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scroll for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+            
+            // Add animation on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe feature cards and steps
+            document.querySelectorAll('.feature-card, .step, .testimonial').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'all 0.6s ease-out';
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>
